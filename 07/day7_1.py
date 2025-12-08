@@ -26,7 +26,7 @@ def main(filename):
                             if i < len(line) -1 and lines[j + 1][i+1] == '.':
                                 lines[j + 1][i+1] = '|'
                 elif line[i] == '|':
-                    if j < len(lines) - 1 and lines[j + 1][i] == '.':
+                    if j < (len(lines) - 1) and lines[j + 1][i] == '.':
                         lines[j + 1][i] = '|'
 
     print(f"Total num splits: {total_num_splits}")
