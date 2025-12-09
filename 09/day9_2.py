@@ -36,6 +36,15 @@ def rectangle_corners(p1, p2):
         (x2, y2)
     ]
 
+def get_polygon_edges(points):
+    n = len(points)
+    edges = []
+    for i in range(n):
+        a = points[i]
+        b = points[(i + 1) % n]  # Wrap around to form closed polygon
+        edges.append((a, b))
+    return edges
+
 def main(filename):
     points = []
     with open(filename, 'r') as f:
@@ -47,6 +56,10 @@ def main(filename):
     if n < 3:
         print("Need at least 3 points to form a closed figure.")
         return
+
+    # Example usage in your main function:
+    edges = get_polygon_edges(points)
+    print(len(edges), "edges found in the polygon.")
 
     largest_area = 0
     for i in range(n):
