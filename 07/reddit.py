@@ -3,9 +3,9 @@ def main(filename):
         lines = input_file.readlines()
     line = lines[0].strip()
     worlds = [0] * len(line)
-    begin = len(line) // 2
+    # begin = len(line) // 2
     # Alternatively:
-    # begin = line.index('S')
+    begin = line.index('S')
     end = begin
     part1 = 0
     worlds[begin] = 1

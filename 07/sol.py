@@ -1,6 +1,7 @@
 import sys
 from collections import Counter
 
+
 splits, paths = 0, Counter()
 for line in sys.stdin:
     for (i, c) in enumerate(line.strip()):
