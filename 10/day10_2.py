@@ -1,5 +1,56 @@
 import re
 import itertools
+import numpy as np
+from scipy.optimize import linprog
+import pulp
+
+def min_button_presses_pulp(joltages, buttons_list):
+    n = len(joltages)
+    m = len(buttons_list)
+    prob = pulp.LpProblem("MinButtonPresses", pulp.LpMinimize)
+    x = [pulp.LpVariable(f"x_{j}", lowBound=0, cat="Integer") for j in range(m)]
+    # Objective: minimize total presses
+    prob += pulp.lpSum(x)
+    # Constraints: sum of button effects equals joltages
+    for i in range(n):
+        prob += pulp.lpSum(x[j] if i in buttons_list[j] else 0 for j in range(m)) == joltages[i]
+    prob.solve()
+    if pulp.LpStatus[prob.status] == "Optimal":
+        return int(sum(pulp.value(xj) for xj in x))
+    return float('inf')
+
+def min_button_presses_matrix(joltages, buttons_list):
+    n = len(joltages)
+    m = len(buttons_list)
+    A = np.zeros((n, m), dtype=int)
+    for j, btn in enumerate(buttons_list):
+        for i in btn:
+            A[i, j] += 1
+    b = np.array(joltages)
+    # Solve Ax = b for integer x >= 0
+    # Use least squares, then round and check validity
+    x, _, _, _ = np.linalg.lstsq(A, b, rcond=None)
+    x = np.round(x).astype(int)
+    if np.any(x < 0):
+        return float('inf')
+    if np.all(A @ x == b):
+        return np.sum(x)
+    return float('inf')
+
+def min_button_presses_ilp(joltages, buttons_list):
+    n = len(joltages)
+    m = len(buttons_list)
+    A = np.zeros((n, m), dtype=int)
+    for j, btn in enumerate(buttons_list):
+        for i in btn:
+            A[i, j] += 1
+    b = np.array(joltages)
+    c = np.ones(m)  # Minimize total presses
+    bounds = [(0, None)] * m  # x_j >= 0
+    res = linprog(c, A_eq=A, b_eq=b, bounds=bounds, method='highs', integrality=list(range(m)))
+    if res.success:
+        return int(np.sum(np.round(res.x)))
+    return float('inf')
 
 def min_button_presses_iterative(joltages, buttons_list):
     n = len(joltages)
@@ -63,7 +114,10 @@ def main(filename):
         joltage = joltages[i]
         button_set = buttons[i]
         # min_presses = get_button_presses(joltage, button_set)
-        min_presses = min_button_presses_iterative(joltage, button_set)
+        # min_presses = min_button_presses_iterative(joltage, button_set)
+        # min_presses = min_button_presses_ilp(joltage, button_set)
+        # min_presses = min_button_presses_matrix(joltage, button_set)
+        min_presses = min_button_presses_pulp(joltage, button_set)
         print(f"Joltage: {joltage}, Minimum Button Presses: {min_presses}")
         total_minimum_button_presses += min_presses
     print("Total Minimum Button Presses:", total_minimum_button_presses)
