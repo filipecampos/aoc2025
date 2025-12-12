@@ -1,15 +1,18 @@
 import time
 
 
-def count_paths(outputs, current, memo):
+def count_paths(outputs, current, visited_dac, visited_fft, memo):
+    key = (current, visited_dac, visited_fft)
+    if key in memo:
+        return memo[key]
     if current == "out":
-        return 1
-    if current in memo:
-        return memo[current]
+        return int(visited_dac and visited_fft)
+    visited_dac = visited_dac or (current == "dac")
+    visited_fft = visited_fft or (current == "fft")
     total = 0
     for next_machine in outputs.get(current, []):
-        total += count_paths(outputs, next_machine, memo)
-    memo[current] = total
+        total += count_paths(outputs, next_machine, visited_dac, visited_fft, memo)
+    memo[key] = total
     return total
 
 def main(filename):
@@ -21,17 +24,16 @@ def main(filename):
                 key, vals = line.strip().split(':', 1)
                 outputs[key.strip()] = [x.strip() for x in vals.split() if x and len(x) == 3]
     memo = {}
-    total_paths = count_paths(outputs, "you", memo)
-
+    total_paths = count_paths(outputs, "svr", False, False, memo)
     end_time = time.time()
     print(outputs)
     print("Total Machines:", len(outputs))
-    print("Total Paths:", total_paths)
+    print("Total Paths (visiting dac and fft):", total_paths)
     print("Time spent: {:.6f} seconds".format(end_time - start_time))
 
 if __name__ == "__main__":
     import sys
     if len(sys.argv) < 2:
-        print("Usage: python day11_1.py <filename>")
+        print("Usage: python day11_2_memo.py <filename>")
     else:
         main(sys.argv[1])

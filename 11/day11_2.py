@@ -1,9 +1,8 @@
 import time
 
-
 def main(filename):
     start_time = time.time()
-    total_paths = 0  # every path between you and out
+    total_paths = 0
     outputs = {}
     with open(filename, 'r') as f:
         for line in f:
@@ -11,16 +10,16 @@ def main(filename):
                 key, vals = line.strip().split(':', 1)
                 outputs[key.strip()] = [x.strip() for x in vals.split() if x and len(x) == 3]
 
-    # We start with one machine "you" and explore all possible paths to "out"
-    to_explore = [("you", 1)]  # (machine, path_count)
+    to_explore = [("svr", [])]  # (machine, path_so_far)
     while to_explore:
-        current_machine, path_count = to_explore.pop()
+        current_machine, path_so_far = to_explore.pop()
+        new_path = path_so_far + [current_machine]
         if current_machine == "out":
-            total_paths += path_count
+            if "fft" in new_path and "dac" in new_path:
+                total_paths += 1
             continue
-        if current_machine in outputs:
-            for next_machine in outputs[current_machine]:
-                to_explore.append((next_machine, path_count))
+        for next_machine in outputs.get(current_machine, []):
+            to_explore.append((next_machine, new_path))
 
     end_time = time.time()
     print(outputs)
@@ -31,6 +30,6 @@ def main(filename):
 if __name__ == "__main__":
     import sys
     if len(sys.argv) < 2:
-        print("Usage: python day11_1.py <filename>")
+        print("Usage: python day11_2.py <filename>")
     else:
         main(sys.argv[1])

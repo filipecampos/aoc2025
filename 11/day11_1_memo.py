@@ -32,6 +32,6 @@ def main(filename):
 if __name__ == "__main__":
     import sys
     if len(sys.argv) < 2:
-        print("Usage: python day11_1.py <filename>")
+        print("Usage: python day11_1_memo.py <filename>")
     else:
         main(sys.argv[1])
